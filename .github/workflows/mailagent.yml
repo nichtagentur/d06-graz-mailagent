@@ -1,0 +1,34 @@
+name: mailagent
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: mailagent
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Stop date (mailbox and keys are revoked after 2026-12-18)
+        id: stop
+        run: |
+          if [ "$(TZ=Europe/Vienna date +%Y%m%d)" -gt 20261218 ]; then echo "stop=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.stop.outputs.stop != '1'
+      - uses: actions/setup-node@v4
+        if: steps.stop.outputs.stop != '1'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.stop.outputs.stop != '1'
+      - run: npm test
+        if: steps.stop.outputs.stop != '1'
+      - run: node mailagent/run.mjs
+        if: steps.stop.outputs.stop != '1'
+        env:
+          MAIL_SUPPORT_ADDRESS: ${{ secrets.MAIL_SUPPORT_ADDRESS }}
+          MAIL_SUPPORT_PASS: ${{ secrets.MAIL_SUPPORT_PASS }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
