@@ -27,8 +27,9 @@ describe("skipReason", () => {
   it("never answers itself (loop)", () => {
     expect(skipReason(mail("Support@Example.org"), { self: SELF, answeredToday: 0 })).toBe("self");
   });
-  it("stops after 3 answers to the same sender per day", () => {
-    expect(skipReason(mail("gast@example.com"), { self: SELF, answeredToday: 3 })).toBe("limit");
+  it("stops after 10 answers to the same sender per day (raised from 3 on request)", () => {
+    expect(skipReason(mail("gast@example.com"), { self: SELF, answeredToday: 9 })).toBeNull();
+    expect(skipReason(mail("gast@example.com"), { self: SELF, answeredToday: 10 })).toBe("limit");
   });
   it("skips mails without a sender", () => {
     expect(skipReason(mail(""), { self: SELF, answeredToday: 0 })).toBe("system");

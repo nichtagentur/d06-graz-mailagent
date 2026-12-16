@@ -1,6 +1,6 @@
 // Which mails the agent must NOT answer (loops, auto-replies, lists, limits).
 const SYSTEM_SENDER = /^(no-?reply|do-?not-?reply|mailer-daemon|postmaster|bounce[s]?)([+.-].*)?@/i;
-export const MAX_PER_SENDER_PER_DAY = 3;
+export const MAX_PER_SENDER_PER_DAY = 10;
 
 export function skipReason(mail, { self, answeredToday }) {
   const h = (name) => String(mail.headers?.get(name) ?? "").toLowerCase();
